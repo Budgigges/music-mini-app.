@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#09070b"><title>Любить • Mini App</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark;--pink:#ff3b70;--muted:#a99aa5}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 25%,#32101f 0,#130b14 38%,#070609 78%);color:#fff;font-family:Inter,system-ui,-apple-system,sans-serif;overflow-x:hidden}.wrap{max-width:560px;margin:auto;padding:26px 20px 34px;min-height:100vh;display:flex;flex-direction:column;align-items:center}.top{width:100%;display:flex;justify-content:space-between;align-items:center;color:#c9b8c2;font-size:12px;letter-spacing:.18em;text-transform:uppercase}.dot{width:7px;height:7px;background:var(--pink);border-radius:50%;box-shadow:0 0 15px var(--pink);display:inline-block;margin-right:8px}.flower{position:relative;width:170px;height:170px;margin:34px auto 18px;display:grid;place-items:center}.flower:before,.flower:after{content:"";position:absolute;inset:10px;border:1px solid #ff3b7040;border-radius:50%;animation:pulse 3s ease-in-out infinite}.flower:after{inset:0;animation-delay:1.5s}.rose{font-size:76px;filter:drop-shadow(0 0 18px #ff3b7070);animation:float 4s ease-in-out infinite}.title{text-align:center;font-size:22px;font-weight:750;letter-spacing:.02em}.artist{color:var(--muted);font-size:13px;margin-top:7px}.lyrics{width:100%;height:265px;overflow:auto;text-align:center;margin:26px 0 18px;padding:12px 4px;scrollbar-width:none;mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent)}.lyrics::-webkit-scrollbar{display:none}.line{font-size:17px;line-height:1.45;color:#9e929c;padding:9px 5px;transition:.35s;opacity:.65}.line.active{color:#fff;opacity:1;font-size:20px;font-weight:750;text-shadow:0 0 20px #ff3b7070}.controls{width:100%;display:flex;align-items:center;gap:14px}.play{width:58px;height:58px;border:0;border-radius:50%;background:linear-gradient(135deg,#ff638c,#e51e59);color:#fff;font-size:22px;box-shadow:0 8px 30px #f32d6850;cursor:pointer}.track{flex:1}.times{display:flex;justify-content:space-between;font-size:11px;color:#a99aa5;margin-top:7px}.bar{height:4px;background:#ffffff20;border-radius:10px;overflow:hidden}.fill{height:100%;width:0;background:var(--pink)}.edit{width:100%;margin-top:24px;border:1px solid #ffffff20;border-radius:16px;background:#ffffff08;padding:14px}.edit summary{font-size:13px;color:#d9cbd4;cursor:pointer}.edit p{font-size:12px;color:#a99aa5;line-height:1.5}.edit textarea{width:100%;height:145px;background:#09070b;color:white;border:1px solid #ffffff20;border-radius:10px;padding:10px;font:13px/1.5 inherit;resize:vertical}.edit button{margin-top:9px;background:#ffffff14;border:1px solid #ffffff25;color:#fff;padding:10px 14px;border-radius:10px}.hint{font-size:11px;color:#827782;text-align:center;margin-top:auto;padding-top:24px}@keyframes pulse{50%{transform:scale(1.12);opacity:.35}}@keyframes float{50%{transform:translateY(-7px) rotate(4deg)}}
+</style></head>
+<body><main class="wrap">
+<div class="top"><span><i class="dot"></i>music experience</span><span>mini app</span></div>
+<div class="flower"><div class="rose">🌹</div></div>
+<div class="title">Любить, обнимать</div><div class="artist">Scally Milano • Урал Гайсин</div>
+<div class="lyrics" id="lyrics"><div class="line active">Нажми ▶, чтобы начать</div></div>
+<div class="controls"><button class="play" id="play" aria-label="Воспроизвести">▶</button><div class="track"><div class="bar"><div class="fill" id="fill"></div></div><div class="times"><span id="current">0:00</span><span id="duration">0:00</span></div></div></div>
+<audio id="audio" src="song.mp3" preload="metadata"></audio>
+<details class="edit"><summary>Настроить текст песни</summary><p>Вставь сюда текст построчно. Приложение распределит строки по времени трека; для точной синхронизации можно позже настроить таймкоды.</p><textarea id="lyricInput" placeholder="Вставь текст песни — каждая строка отдельно"></textarea><button id="apply">Показать текст</button></details>
+<div class="hint">Сделано для Telegram Mini App</div>
+</main>
+<script>
+const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
+const audio=document.getElementById('audio'),play=document.getElementById('play'),fill=document.getElementById('fill'),cur=document.getElementById('current'),dur=document.getElementById('duration'),lyrics=document.getElementById('lyrics'),input=document.getElementById('lyricInput');let lines=[],active=-1;
+const fmt=s=>{if(!Number.isFinite(s))return '0:00';return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')};
+function render(){lines=input.value.split(/\n+/).map(x=>x.trim()).filter(Boolean);lyrics.innerHTML='';if(!lines.length){lyrics.innerHTML='<div class="line active">Добавь текст в настройках ниже</div>';return}lines.forEach((t,i)=>{const d=document.createElement('div');d.className='line';d.textContent=t;d.dataset.i=i;lyrics.appendChild(d)});active=-1;}
+document.getElementById('apply').onclick=render;
+play.onclick=async()=>{if(audio.paused){try{await audio.play()}catch(e){alert('Не удалось запустить аудио. Проверь, что song.mp3 лежит рядом с index.html.')}}else audio.pause()};
+audio.onplay=()=>play.textContent='Ⅱ';audio.onpause=()=>play.textContent='▶';audio.onloadedmetadata=()=>dur.textContent=fmt(audio.duration);
+audio.ontimeupdate=()=>{const t=audio.currentTime,d=audio.duration||1;fill.style.width=(t/d*100)+'%';cur.textContent=fmt(t);if(lines.length){const i=Math.min(lines.length-1,Math.floor(t/d*lines.length));if(i!==active){active=i;[...lyrics.children].forEach((el,n)=>el.classList.toggle('active',n===i));const el=lyrics.children[i];if(el)el.scrollIntoView({block:'center',behavior:'smooth'})}}};
+</script></body></html>
